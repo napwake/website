@@ -5,7 +5,7 @@ import { SITE, DOCS, doc } from './links.mjs';
 
 // The announcement bar: its id is what a visitor's dismissal remembers, so a new announcement shows again.
 // It must stay true: 0.2.0 was released on 8 Nov 2026.
-export const ANNOUNCEMENT = { id: 'v0.2.0', text: 'Napwake 0.2.0 is out', link: { href: '/changelog/', label: 'Read the changelog' } };
+export const ANNOUNCEMENT = { id: 'launch-post', text: 'Napwake 0.2.0 is out', link: { href: '/blog/staging-all-night/', label: 'Read the launch post' } };
 
 // Cloudflare Web Analytics' beacon, on every page when PUBLIC_CF_BEACON_TOKEN is set at build time (the deploy
 // workflow sets it), and off otherwise (Base.astro). The token is public by design. /privacy/ says what it
