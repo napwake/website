@@ -25,6 +25,8 @@ const CARDS = {
   faq: { pose: 'point', title: 'Questions people ask about Napwake.', line: 'Short answers, each complete on its own, with where it comes from.' },
   changelog: { pose: 'tip', title: 'What’s new in Napwake.', line: 'Each release in plain words, then every change. 0.2.0 is in release candidates.' },
   blog: { pose: 'duty', title: 'The Napwake blog.', line: 'Release announcements from Napwake, and how it’s built.' },
+  // a blog post's own card, named in its front matter (card:)
+  'blog-staging-all-night': { pose: 'door', title: 'Staging doesn’t need to run all night.', line: 'Napwake pauses idle workloads in staging, preview and dev clusters, and wakes them when someone uses them.' },
   brand: { pose: 'tip', title: 'The logo and the doorman, and how to use them.', line: 'The logo, the doorman illustrations under CC BY 4.0, and the trademark rules.' },
 };
 for (const p of PAGES) if (!CARDS[p.card]) throw new Error(`no card for ${p.card}`);

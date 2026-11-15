@@ -1,0 +1,18 @@
+---
+// A figure in a blog post: one of the site's drawings, framed as on How it works, with its caption under it.
+// wide: wider than the text, up to the page, for a corridor or a report. frame: the scene wall behind it and a
+// border, for drawings that sit on the wall (a corridor, the week). Off for things with their own edge (a browser,
+// a terminal). The caption says what the drawing shows, in plain words.
+const { caption, wide = false, frame = true } = Astro.props;
+---
+<figure class:list={['fig', { 'fig--wide': wide, 'fig--frame': frame }]}>
+  <div class="fig__art"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .fig { margin: var(--space-8) 0 var(--space-10, 40px); }
+  .fig--wide { width: min(var(--page, 1200px), calc(100vw - 2 * var(--gutter, 16px)), 1040px); margin-left: 50%; transform: translateX(-50%); }
+  .fig--frame .fig__art { background: var(--scene-wall); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .fig figcaption { max-width: 40em; }
+  .fig--wide figcaption { margin-left: auto; margin-right: auto; text-align: center; }
+</style>

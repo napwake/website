@@ -1,6 +1,7 @@
 // napwake.dev: a static site, built for GitHub Pages, with a sitemap for search engines and assistants.
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -69,5 +70,5 @@ export default defineConfig({
   // the first address people guess for the docs
   redirects: { '/docs': 'https://docs.napwake.dev/' },
   // the share links' pages are noindex (src/components/SharePage.astro), so they stay out of the sitemap too
-  integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) && !/\/s\//.test(page) }), csp, shareCards],
+  integrations: [mdx(), sitemap({ filter: (page) => !/\/404\/?$/.test(page) && !/\/s\//.test(page) }), csp, shareCards],
 });

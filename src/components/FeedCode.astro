@@ -1,0 +1,6 @@
+---
+// The feed's stand-in for Terminal: the commands as plain code, since feed readers drop the site's styles.
+const { command = [] } = Astro.props;
+const commands = Array.isArray(command) ? command : [command];
+---
+<pre><code>{commands.join('\n')}</code></pre>

@@ -1,0 +1,45 @@
+---
+// A working week, hour by hour: seven rows of 24 hours. The hours a team uses staging are drawn awake, the rest
+// asleep, the colours of the doors. The default is the README's team: ten hours a day, 09:00 to 19:00, Monday to
+// Friday, so 50 hours in use and 118 idle. An illustration of that sum, not a measurement.
+const { from = 9, to = 19, days = 5 } = Astro.props;
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const used = (d, h) => d < days && h >= from && h < to;
+const inUse = days * (to - from);
+const idle = 168 - inUse;
+---
+<div class="week" role="img" aria-label={`A week of 168 hours, Monday to Sunday. ${inUse} hours in use, ${String(from).padStart(2, '0')}:00 to ${to}:00 on weekdays, and ${idle} idle.`}>
+  <div class="week__grid" aria-hidden="true">
+    {DAYS.map((day, d) => (
+      <>
+        <span class="week__day">{day}</span>
+        {Array.from({ length: 24 }, (_, h) => <span class:list={['week__h', used(d, h) ? 'is-used' : 'is-idle']} />)}
+      </>
+    ))}
+    <span />
+    {Array.from({ length: 24 }, (_, h) => <span class="week__tick">{h % 6 === 0 ? String(h).padStart(2, '0') : ''}</span>)}
+  </div>
+  <p class="week__key" aria-hidden="true">
+    <span><i class="is-used" />In use, <b>{inUse}</b> hours</span>
+    <span><i class="is-idle" />Idle, <b>{idle}</b> hours</span>
+  </p>
+</div>
+<style>
+  .week { padding: var(--space-6) var(--space-6) var(--space-4); }
+  .week__grid { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .week__day, .week__tick { font: 700 11px/1 var(--font-mono); letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+  .week__tick { padding-top: 6px; white-space: nowrap; }
+  .week__h { display: block; height: 22px; border-radius: 2px; }
+  .is-used { background: var(--awake); }
+  .is-idle { background: var(--asleep); opacity: .38; }
+  .week__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; font: 400 14px/1.4 var(--font-sans); color: var(--text); }
+  .week__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .week__key i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; }
+  .week__key b { font-weight: 700; }
+  @media (max-width: 560px) {
+    .week { padding: var(--space-4) var(--space-3) var(--space-3); }
+    .week__grid { grid-template-columns: 28px repeat(24, minmax(0, 1fr)); gap: 2px; }
+    .week__h { height: 14px; }
+    .week__day, .week__tick { font-size: 10px; }
+  }
+</style>

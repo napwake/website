@@ -1,10 +1,21 @@
 ---
 // /blog/<post>/: a post, with its byline, date and reading time. Drafts are built only by `astro dev`,
 // marked as drafts and kept out of search engines.
+//
+// The post reads in one centred column, as the docs do, with its figures between the paragraphs: a wide one
+// breaks out to the page, framed on the scene wall as on How it works. A post with a hero (its front matter)
+// opens on a corridor across the page; one without, on the doorman tipping his hat beside the title.
 import Base from '../../layouts/Base.astro';
 import Pose from '../../components/Pose.astro';
+import Scene from '../../components/Scene.astro';
 import Terminal from '../../components/Terminal.astro';
+import Figure from '../../components/Figure.astro';
+import WeekGrid from '../../components/WeekGrid.astro';
+import WakingMock from '../../components/WakingMock.astro';
+import AsleepMock from '../../components/AsleepMock.astro';
+import ScanResult from '../../components/ScanResult.astro';
 import { POSTS, fmtDate } from '../../lib/blog.mjs';
+import { corridorWidth } from '../../lib/art.mjs';
 import { links } from '../../lib/links.mjs';
 
 export function getStaticPaths() {
@@ -12,60 +23,91 @@ export function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = post;
+
+// What an .mdx post may draw with, by name. The feed hands in plain stand-ins for the same names.
+const FIGURES = { Figure, Scene, Terminal, WeekGrid, WakingMock, AsleepMock, ScanResult };
+
+// The hero: the corridor centred in a strip as wide as the page.
+const HW = 1200, HH = 300;
+const hero = post.hero && post.hero.rooms?.length ? post.hero : null;
+const heroX0 = hero ? Math.round((HW - corridorWidth(hero.rooms.length, { doormanAt: hero.doormanAt ?? -1 })) / 2) : 0;
 ---
-<Base title={post.title} description={post.description} noindex={post.draft} type="article">
+<Base title={post.title} description={post.description} card={post.card} noindex={post.draft} type="article">
   <article class="post">
-    <header class="post__head">
-      <div class="wrap post__head-in">
-        <div>
-          <p class="eyebrow"><a href="/blog/">Blog</a></p>
-          {post.draft && <p class="draft" role="note">Draft. Not published yet.</p>}
-          <h1 class="display-1 post__h1">{post.title}</h1>
-          {post.description && <p class="lede post__lede">{post.description}</p>}
-          <p class="byline"><span class="byline__who">{post.author}</span><span><time datetime={post.date}>{fmtDate(post.date)}</time></span><span>{post.minutes} min read</span></p>
-        </div>
-        <div class="post__art"><Pose name="tip" alt="The doorman tips his hat." width={210} /></div>
+    <header class:list={['post__head', { 'post__head--hero': hero }]}>
+      <div class="post__col post__intro">
+        <p class="eyebrow"><a href="/blog/">Blog</a></p>
+        {post.draft && <p class="draft" role="note">Draft. Not published yet.</p>}
+        <h1 class="display-1 post__h1">{post.title}</h1>
+        {post.description && <p class="lede post__lede">{post.description}</p>}
+        <p class="byline"><span class="byline__who">{post.author}</span><span><time datetime={post.date}>{fmtDate(post.date)}</time></span><span>{post.minutes} min read</span></p>
       </div>
+      {hero ? (
+        <div class="wrap post__hero">
+          <div class="scene-frame post__hero-frame">
+            <Scene w={HW} h={HH} x0={heroX0} rooms={hero.rooms} doormanAt={hero.doormanAt ?? -1} pose={hero.pose || 'door'} label={hero.label} />
+          </div>
+        </div>
+      ) : (
+        <div class="post__art"><Pose name="tip" alt="The doorman tips his hat." width={150} /></div>
+      )}
     </header>
-    <div class="wrap">
-      <div class="post__body"><Content /></div>
+    <div class="post__col post__body">
+      <Content components={FIGURES} />
+    </div>
+    <footer class="post__col post__end">
       <aside class="try" aria-labelledby="try-h">
-        <h2 class="h3" id="try-h">Try it on your own cluster</h2>
-        <p class="muted">See what’s idle first, with nothing installed.</p>
-        <Terminal command="kubectl napwake scan" label="See what's idle in a cluster" />
+        <div>
+          <h2 class="h3" id="try-h">Try it on your own cluster</h2>
+          <p class="muted">See what’s idle first, with nothing installed.</p>
+        </div>
         <p class="actions"><a class="nw-btn nw-btn--primary" href={links.scan.href}>Get started</a><a class="nw-btn" href="/blog/">More from the blog</a></p>
       </aside>
-    </div>
+    </footer>
   </article>
 </Base>
 <style>
+  .post__col { width: 100%; max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
   .post__head { border-bottom: 1px solid var(--line); }
-  .post__head-in { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--space-12); align-items: end; padding-top: var(--space-18); }
-  .post__head .eyebrow { display: flex; }
+  .post__intro { padding-top: var(--space-18); text-align: center; }
+  .post__head .eyebrow { display: flex; justify-content: center; }
   .post__head .eyebrow a { color: inherit; }
-  .post__h1 { margin-bottom: var(--space-4); max-width: 12em; }
-  .post__lede { margin-bottom: var(--space-6); max-width: 34em; }
-  .post__art { display: grid; place-items: end center; }
+  .post__h1 { margin: 0 auto var(--space-4); max-width: 11em; text-wrap: balance; }
+  .post__lede { margin: 0 auto var(--space-6); max-width: 30em; color: var(--muted); text-wrap: pretty; }
   .draft { display: inline-block; margin: 0 0 var(--space-4); padding: 6px 10px; border: 1px dashed var(--accent-text); border-radius: var(--radius-sm); color: var(--accent-text); font: 700 12px/1.5 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
-  .byline { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-8); font: 400 14px/1.4 var(--font-mono); color: var(--muted); }
+  .byline { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-12); font: 400 14px/1.4 var(--font-mono); color: var(--muted); }
   .byline__who { color: var(--text); font-weight: 700; }
-  .post__body { max-width: 40em; padding: var(--space-12) 0 var(--space-8); font-size: 18.5px; line-height: 1.7; }
-  .post__body :global(p) { margin: 0 0 var(--space-6); }
+  .post__head--hero .byline { margin-bottom: var(--space-12); }
+  .post__hero { margin-bottom: -1px; }
+  .post__hero-frame { border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .post__art { display: grid; place-items: center; margin-top: calc(-1 * var(--space-6)); }
+
+  .post__body { padding-top: var(--space-12); padding-bottom: var(--space-8); font-size: 19px; line-height: 1.75; }
+  .post__body :global(p) { margin: 0 0 var(--space-6); text-wrap: pretty; }
+  .post__body > :global(p:first-child) { font-size: 21px; line-height: 1.65; }
   .post__body :global(h2) { font: 700 28px/1.25 var(--font-sans); margin: var(--space-12) 0 var(--space-4); }
   .post__body :global(h3) { font: 700 21px/1.3 var(--font-sans); margin: var(--space-8) 0 var(--space-3); }
+  .post__body :global(a) { text-underline-offset: 3px; }
   .post__body :global(pre) { background: var(--code-bg) !important; color: var(--code-text) !important; border-radius: var(--radius-md); padding: var(--space-4) 18px; overflow-x: auto; font: 400 14px/1.55 var(--font-mono); margin: 0 0 var(--space-6); }
   .post__body :global(pre code) { background: none; padding: 0; white-space: pre; color: inherit; }
   .post__body :global(pre span) { color: inherit !important; }
+  .post__body :global(.term) { margin: var(--space-8) 0; font-size: 15px; }
   .post__body :global(ul), .post__body :global(ol) { padding-left: 1.2em; margin: 0 0 var(--space-6); }
   .post__body :global(blockquote) { margin: 0 0 var(--space-6); padding-left: var(--space-4); border-left: 3px solid var(--lamp); color: var(--muted); }
-  .try { max-width: 40em; margin: 0 0 var(--space-18); padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); }
+
+  .post__end { padding-bottom: var(--space-18); }
+  .try { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); }
   .try .h3 { margin-bottom: var(--space-2); }
-  .try :global(.term) { margin: var(--space-4) 0; }
-  .try .actions { margin: 0; }
+  .try .muted { margin: 0; }
+  .try .actions { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
   @media (max-width: 760px) {
-    .post__head-in { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: var(--space-12); }
-    .post__art { order: -1; place-items: start; }
-    .post__art :global(svg) { width: 120px; }
-    .post__body { font-size: 17px; padding-top: var(--space-8); }
+    .post__intro { padding-top: var(--space-12); }
+    .post__hero { padding: 0; }
+    .post__hero-frame { border-radius: 0; border-left: 0; border-right: 0; }
+    /* the corridor keeps its height on a phone: its middle doors, and the doorman, cropped from the full strip */
+    .post__hero-frame :global(svg) { width: auto; height: 190px; max-width: none; margin-left: 50%; transform: translateX(-50%); }
+    .post__body { font-size: 17.5px; padding-top: var(--space-8); }
+    .post__body > :global(p:first-child) { font-size: 19px; }
   }
 </style>
