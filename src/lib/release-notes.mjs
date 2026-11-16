@@ -3,6 +3,20 @@
 // it comes from by the start of its text (`entry`), and links to it on the page. `held` names entries, by
 // the start of their text, that stay off the page while the latest release candidate makes them untrue.
 export const NOTES = {
+  '0.2.1': {
+    summary: [
+      '0.2.1 fixes what the test cluster found running 0.2.0, and what an audit of Napwake’s events and caches turned up.',
+      'A database pool that connects while its database wakes now keeps its connections. The operator’s default memory limit now covers about 10,000 workloads.',
+      'To upgrade, see [Upgrading](https://docs.napwake.dev/operations/upgrading/). A dependency’s forecast relearns once after it, and acts again about two weeks later.',
+    ],
+    highlights: [
+      { title: 'Connections made mid-wake stay', text: 'The doorman keeps them until the caller or the pod closes them. 0.2.0 closed them 5 minutes later.', entry: 'The doorman had two limits on a connection' },
+      { title: 'Dependencies learn from dependents', text: 'A database’s forecast counts the hours its app is in use, and keeps acting.', entry: "A dependency's forecast now learns its dependents' use" },
+      { title: 'Room for 10,000 workloads', text: 'The operator’s default memory limit is 1280Mi, from 512Mi.', entry: "The operator's default memory limit is 1280Mi" },
+      { title: 'Install the plugin with krew', text: 'One command installs it, and krew keeps it current.', entry: 'The plugin is in krew-index' },
+      { title: 'EKS Fargate', text: 'Scan and status know Fargate bills what pods request.', entry: 'On EKS Fargate' },
+    ],
+  },
   '0.2.0': {
     summary: [
       'Napwake pauses idle Kubernetes workloads in staging, preview and dev, and wakes them on the first request. It never deletes a workload or its data.',

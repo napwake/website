@@ -23,7 +23,7 @@ const CARDS = {
   'how-it-works': { pose: 'lights', title: 'It pauses workloads. Here’s when, and how they wake.', line: 'The activity clock, the doorman that holds the first request, and the forecast that can wake workloads 15 minutes early.' },
   compare: { pose: 'watch', title: 'Three ways to stop paying for idle staging.', line: 'Napwake, a timetable and a scale-to-zero proxy, through one evening and the next morning.' },
   faq: { pose: 'point', title: 'Questions people ask about Napwake.', line: 'Short answers, each complete on its own, with where it comes from.' },
-  changelog: { pose: 'tip', title: 'What’s new in Napwake.', line: 'Each release in plain words, then every change. 0.2.0 is in release candidates.' },
+  changelog: { pose: 'tip', title: 'What’s new in Napwake.', line: 'Each release in plain words, then every change.' },
   blog: { pose: 'duty', title: 'The Napwake blog.', line: 'Release announcements from Napwake, and how it’s built.' },
   // a blog post's own card, named in its front matter (card:)
   'blog-staging-all-night': { pose: 'door', title: 'Staging doesn’t need to run all night.', line: 'Napwake pauses idle workloads in staging, preview and dev clusters, and wakes them when someone uses them.' },

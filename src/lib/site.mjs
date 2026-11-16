@@ -4,8 +4,8 @@
 import { SITE, DOCS, doc } from './links.mjs';
 
 // The announcement bar: its id is what a visitor's dismissal remembers, so a new announcement shows again.
-// It must stay true: 0.2.0 was released on 8 Nov 2026.
-export const ANNOUNCEMENT = { id: 'launch-post', text: 'Napwake 0.2.0 is out', link: { href: '/blog/staging-all-night/', label: 'Read the launch post' } };
+// It must stay true: 0.2.1 was released on 16 Nov 2026. The launch post stays the link while it's the best first read.
+export const ANNOUNCEMENT = { id: 'launch-post', text: 'Napwake 0.2.1 is out', link: { href: '/blog/staging-all-night/', label: 'Read the launch post' } };
 
 // Cloudflare Web Analytics' beacon, on every page when PUBLIC_CF_BEACON_TOKEN is set at build time (the deploy
 // workflow sets it), and off otherwise (Base.astro). The token is public by design. /privacy/ says what it
@@ -35,7 +35,7 @@ export const WONT = [
   'Replace your autoscaler. While a workload runs, its HPA or KEDA decides how many replicas it needs. Napwake only decides whether it should run at all.',
   'Guess who’s a person. Napwake can’t tell. On an environment anyone can reach, set it to ask. Then requests wake nothing, and a browser gets a Wake it button.',
 ];
-export const STATUS = 'Version 0.2.0, released on 8 November 2026.';
+export const STATUS = 'Version 0.2.1, released on 16 November 2026.';
 
 // the website's pages: title, description (also each page's meta description), and its social card
 export const PAGES = [

@@ -1180,7 +1180,7 @@ html:not(.js) th { position: static; }
     <p>Install Napwake if the cluster doesn&#39;t have it yet, then opt a workload in. Measure it first, which pauses nothing, then let Napwake pause it once the measurements look right.</p>
     <div class="next">
     <pre class="shell"><span data-step="install"><span class="line"><span class="sh-cmd">printf</span> &#39;\ntimezone: Europe/London\n&#39; &gt;&gt; napwake-values.yaml</span></span>
-<span data-step="install"><span class="line"><span class="sh-cmd">helm</span> install napwake oci://ghcr.io/napwake/charts/napwake <span class="sh-flag">--version</span> 0.2.0 <span class="sh-flag">--namespace</span> napwake-system <span class="sh-flag">--create-namespace</span> <span class="sh-flag">-f</span> napwake-values.yaml</span></span>
+<span data-step="install"><span class="line"><span class="sh-cmd">helm</span> install napwake oci://ghcr.io/napwake/charts/napwake <span class="sh-flag">--version</span> 0.2.1 <span class="sh-flag">--namespace</span> napwake-system <span class="sh-flag">--create-namespace</span> <span class="sh-flag">-f</span> napwake-values.yaml</span></span>
 <span class="line"><span class="sh-cmd">kubectl</span> annotate statefulset search <span class="sh-flag">-n</span> staging <span class="sh-key">napwake.dev/dry-run</span>=<span class="sh-val">true</span></span>
 <span class="line"><span class="sh-cmd">kubectl</span> label statefulset search <span class="sh-flag">-n</span> staging <span class="sh-key">napwake.dev/managed</span>=<span class="sh-val">true</span></span>
 <span data-step="enable"><span class="line"><span class="sh-cmd">kubectl</span> napwake enable statefulset/search <span class="sh-flag">-n</span> staging</span></span>
