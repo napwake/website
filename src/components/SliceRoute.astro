@@ -1,0 +1,74 @@
+---
+// How a Service's traffic reaches the doorman while its workload is paused: the same Service, with one more
+// EndpointSlice, the operator's, pointing at the doorman. Two columns, awake and paused, stacked on phones.
+// An example: the addresses and the port are made up, the port inside the doorman's range (20000-29999).
+const { service = 'api', namespace = 'staging' } = Astro.props;
+const COLUMNS = [
+  {
+    state: 'awake',
+    title: 'Awake',
+    steps: [
+      { kind: 'caller', head: 'A caller', body: `${service}.${namespace}:80` },
+      { kind: 'service', head: `Service ${service}`, body: 'ClusterIP 10.0.3.17' },
+      { kind: 'slice', head: 'EndpointSlice, from the pods', body: '10.4.1.12:8080 · 10.4.2.7:8080' },
+      { kind: 'pod', head: 'Its pods', body: 'answer at once' },
+    ],
+  },
+  {
+    state: 'paused',
+    title: 'Paused',
+    steps: [
+      { kind: 'caller', head: 'A caller', body: `${service}.${namespace}:80` },
+      { kind: 'service', head: `Service ${service}`, body: 'ClusterIP 10.0.3.17, unchanged' },
+      { kind: 'slice', head: 'EndpointSlice, from the pods', body: 'no endpoints', dim: true, also: { head: 'EndpointSlice, added by Napwake', body: 'the doorman, port 20417' } },
+      { kind: 'doorman', head: 'The doorman', body: 'holds the connection and wakes the workload' },
+      { kind: 'pod', head: 'The first Ready pod', body: 'gets the connection, with the bytes already sent' },
+    ],
+  },
+];
+---
+<div class="route" role="img" aria-label={`A Service called ${service}, awake and paused. Awake, its EndpointSlice lists its pods, and a caller reaches them directly. Paused, the pods' EndpointSlice is empty, and one more EndpointSlice, added by Napwake, points at the doorman. The caller's connection goes to the doorman, which holds it, wakes the workload, and passes it to the first Ready pod. The Service and its ClusterIP don't change.`}>
+  {COLUMNS.map((col) => (
+    <div class:list={['route__col', `is-${col.state}`]} aria-hidden="true">
+      <p class="route__title"><i />{col.title}</p>
+      <ol class="route__steps">
+        {col.steps.map((s) => (
+          <li class:list={['route__step', `is-${s.kind}`]}>
+            <div class="route__pair">
+              <div class:list={['route__box', { 'is-dim': s.dim }]}>
+                <b>{s.head}</b><span>{s.body}</span>
+              </div>
+              {s.also && (
+                <div class="route__box is-added">
+                  <b>{s.also.head}</b><span>{s.also.body}</span>
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+<style>
+  .route { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--space-6); padding: var(--space-6); }
+  .route__title { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font: 700 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .route__title i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+  .is-awake .route__title i { background: var(--awake); }
+  .is-paused .route__title i { background: var(--asleep); }
+  .route__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .route__step { position: relative; padding-bottom: 20px; }
+  .route__step:not(:last-child)::after { content: ''; position: absolute; left: 18px; bottom: 4px; height: calc(20px - 8px); border-left: 2px solid var(--line); }
+  .route__pair { display: grid; gap: var(--space-2); }
+  .route__box { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 10px 12px; }
+  .route__box b { display: block; font: 700 14px/1.3 var(--font-sans); color: var(--text); }
+  .route__box span { display: block; margin-top: 2px; font: 400 13px/1.4 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+  .route__box.is-dim { border-style: dashed; background: transparent; }
+  .route__box.is-dim b, .route__box.is-dim span { color: var(--faint); }
+  .route__box.is-added { border-color: var(--waking); box-shadow: inset 3px 0 0 var(--waking); }
+  .is-paused .is-doorman .route__box { border-color: var(--waking); box-shadow: inset 3px 0 0 var(--waking); }
+  .is-awake .is-pod .route__box, .is-paused .is-pod .route__box { box-shadow: inset 3px 0 0 var(--awake); }
+  @media (max-width: 720px) {
+    .route { grid-template-columns: 1fr; gap: var(--space-8); padding: var(--space-4) var(--space-3); }
+  }
+</style>

@@ -9,7 +9,7 @@ import FeedCode from '../../components/FeedCode.astro';
 
 // An .mdx post's drawings don't survive a feed reader, so its words are rendered with plain stand-ins: the
 // drawings drop out, and a terminal becomes its commands as code.
-const PLAIN = { Figure: Nothing, Scene: Nothing, WeekGrid: Nothing, WakingMock: Nothing, AsleepMock: Nothing, ScanResult: Nothing, Terminal: FeedCode };
+const PLAIN = { Figure: Nothing, Scene: Nothing, WeekGrid: Nothing, WakingMock: Nothing, AsleepMock: Nothing, ScanResult: Nothing, SliceRoute: Nothing, Terminal: FeedCode };
 
 export function getStaticPaths() {
   return BLOG ? [{ params: { feed: 'rss' } }] : [];

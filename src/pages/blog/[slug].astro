@@ -14,6 +14,7 @@ import WeekGrid from '../../components/WeekGrid.astro';
 import WakingMock from '../../components/WakingMock.astro';
 import AsleepMock from '../../components/AsleepMock.astro';
 import ScanResult from '../../components/ScanResult.astro';
+import SliceRoute from '../../components/SliceRoute.astro';
 import { POSTS, fmtDate } from '../../lib/blog.mjs';
 import { corridorWidth } from '../../lib/art.mjs';
 import { links } from '../../lib/links.mjs';
@@ -25,7 +26,7 @@ const { post } = Astro.props;
 const { Content } = post;
 
 // What an .mdx post may draw with, by name. The feed hands in plain stand-ins for the same names.
-const FIGURES = { Figure, Scene, Terminal, WeekGrid, WakingMock, AsleepMock, ScanResult };
+const FIGURES = { Figure, Scene, Terminal, WeekGrid, WakingMock, AsleepMock, ScanResult, SliceRoute };
 
 // The hero: the corridor centred in a strip as wide as the page.
 const HW = 1200, HH = 300;
