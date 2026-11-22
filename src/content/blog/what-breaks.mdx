@@ -1,0 +1,88 @@
+---
+title: "What breaks when you put a staging cluster to sleep"
+date: 2026-11-29
+description: "What a month of pausing and waking a GKE staging cluster under load turned up, much of it not Napwake's alone."
+author: Tobi Okedeji
+card: blog-what-breaks
+hero:
+  rooms:
+    - { state: asleep, label: dev }
+    - { state: awake, label: frontend }
+    - { state: waking, label: orders-api }
+    - { state: waking, label: postgres }
+    - { state: asleep, label: reports }
+    - { state: asleep, label: preview }
+  doormanAt: 4
+  pose: note
+  label: "A corridor of environments. The doorman stands by the door of reports, taking notes. frontend is awake, orders-api and postgres are waking, and dev, reports and preview are asleep."
+---
+
+From 21 October I ran Napwake on a GKE staging cluster under a load generator, through 0.2.0 and 0.2.1, and broke it on purpose on a kind cluster beside it. This is what broke, most useful first. Much of it would happen with any scale to zero, Napwake or not.
+
+The cluster ran demo apps, never production traffic. The 15 workloads were Online Boutique's 11 services, an orders API on PostgREST with its PostgreSQL, a preview site and a reports StatefulSet. Argo CD deployed them beside ingress-nginx, Prometheus and KEDA. Napwake and the platform ran on one on-demand node. Everything else ran on a spot pool of 0 to 3 nodes, which the cluster autoscaler emptied once everything paused. A load generator played three shoppers every 5 minutes, in New York working hours on weekdays. The numbers below come from two soaks, six working days from 28 October to 4 November and three days from 10 to 12 November.
+
+## A light API looked idle on CPU
+
+The orders API's only activity signal was its CPU, at a 10% threshold. Serving light traffic, it used about that much, often less. One day it used twice as much CPU for the same requests, and I never found why. So Napwake paused it while it was in use, 47 times in the first soak's six days, 3 to 10 times a day. No other workload was paused while in use.
+
+A user would have seen little. 41 of the 47 were turned back by the next request within 11 seconds, before the pods went. 6 reached zero, and the next request woke it, was held through the cold start and was served.
+
+CPU can't see requests. The frontend, measured by a Prometheus query of its requests, was never paused while in use. The fix for the API is a signal like that, or a CPU threshold below its real use. Napwake limits the cost. Each wrong pause in a row doubles the idle wait, and a request that turns a pause back teaches the forecast that the hour is busy. But a night's pause that holds ends the back-off, so the wrong pauses come back each working day until the signal is fixed, and the docs say so.
+
+## A wake onto new nodes outlasted ingress-nginx's 60 seconds
+
+On 27 October the day's first requests woke the shop from a spot pool at zero. The wake needed 2 new nodes, and the frontend was running 130 seconds after it began. Each shopper's first page load was held by the doorman, cut by ingress-nginx at 60 seconds, most likely tried again, and given up by the client at 120 seconds, 11 seconds before the frontend was up. Three page loads hung for 2 minutes and got nothing.
+
+Every wait in front of that wake was shorter than it. ingress-nginx's `proxy-read-timeout` is 60 seconds by default, Napwake's `wake.maxWait` was at its default of 2 minutes, and the client gave up at 120. ingress-nginx tries a GET again after 60 seconds, up to 3 times, but a POST or PATCH only once, so a write gets a 504 at 60 seconds.
+
+The fix was settings. Napwake's guide for node pools at zero already said them, and my cluster didn't follow it. I set `wake.maxWait` to 5 minutes, the Ingress's timeout to 300 seconds to match, and `autoResume` on the shop. From the next morning no request was lost at a wake. Wakes onto new spot nodes took 107 to 122 seconds at the median, and the slowest 157. Since 0.2.0, Napwake warns with `IngressTimeoutShort` when a wake outlasts an Ingress's timeout.
+
+## A database pool was cut 5 minutes after a wake
+
+On 9 November, on 0.2.0, the orders API and its Postgres woke together for the day's first request. About 5 minutes later the API answered 2 requests with a 503, PostgREST's "no connection to the server". Most likely, PostgREST had connected in the second Postgres went Running, so through the doorman, and 0.2.0's doorman closed the connections it had passed on 5 minutes after the route drained. A pool learns a connection is closed only when it uses it, and PostgREST answers that query with a 503 rather than retry it.
+
+Since 0.2.1, the doorman keeps such a connection until the caller or the pod closes it. A pool meets the same thing without Napwake. Two days later the autoscaler moved Postgres to another node, and the API gave the same 503 six times.
+
+## Most errors came from spot nodes, not pauses
+
+The ingress logged 1,147 5xx over the first soak's six days. Every one came in the minutes of a spot preemption or an autoscaler scale-down, and Napwake made no transition in any of them. In the second soak, 4 preemptions refused about 710 requests. A spot node goes with 30 seconds' notice. Its pods start again on other nodes, and until they're Ready ingress-nginx has nowhere to send a request. On 3 November a scale-down evicted the database, and the API in front of it failed its readiness probe for about two minutes. A GKE node upgrade before the soak did the same.
+
+Restarted pods use CPU, which reads as activity, so a preemption also put off pauses. One night the cart service paused at 01:08 instead of about 23:04. I counted these errors apart from the pauses, which is how I know none of the first soak's 286,000 requests was refused because of a pause.
+
+## Woken ahead, the services behind the frontend looked idle
+
+On 2 November Napwake's forecast woke the shop ahead of the load for the first time. Within 2 hours, 9 of the shop's 11 forecasts had gone back to learning. For two weeks the first request had woken the shop each morning, and a wake by request teaches its hour twice the CPU threshold, 20% here. Woken ahead, the services the frontend calls got no traffic from outside and showed only their own CPU, under 10%. Measured against 20%, their accuracy sank below the bar to act.
+
+No request was refused. The frontend's forecast, right 99% of the time, kept waking the shop each morning, and its wake woke the rest. But `status` showed most of the shop learning, and on a Saturday night the ad service woke alone and ran for 75 minutes for nothing. Since 0.2.1, a dependency learns from its dependents' use, not from their wakes. In the second soak the shop was woken ahead all three mornings.
+
+## A request in the second of a pause can be lost
+
+On kind, I sent a request every half second to a workload through five pauses. 1 request in 124 was lost, in the second the workload went to zero. It hung until curl's 3-second timeout with no answer, and Napwake didn't count it as turned away.
+
+Two causes fit, and I haven't told them apart yet. While a workload pauses, the doorman sends a connection straight to a Ready pod from its cache of the EndpointSlices, which for a moment can still list pods that are gone, and it waits 5 seconds on each. Or kube-proxy on the caller's node sends it to a pod that's just gone, before the EndpointSlice change reaches it, which can happen with any scale-down. The fix for the doorman's side is in review for the next release ([#167](https://github.com/napwake/napwake/pull/167)). It drops a pod once it leaves the EndpointSlices, and dials pods 250 ms apart, keeping the first to answer. A workload pauses only after a stretch with no traffic, and the window is about a second, so it's rare.
+
+## Prometheus restarting without its data reads as idle
+
+On kind, a Prometheus that kept its data on emptyDir restarted, and a busy workload measured by a request-rate query went to Pausing. Until a series has two scrapes, `rate()` answers with no series, for about 20 seconds here. An empty answer isn't an error, so the operator saw quiet, not an outage. A request turned the pause back 5 seconds later. It takes an `idleAfter` near the 1-minute minimum to meet this, and the default hour is safe.
+
+Since 0.2.0, a query that had series and answers with none starts a 5-minute grace before anything pauses. A first version let a query that flapped between series and none hold a quiet workload awake forever, so the grace has an end.
+
+## A request query can match nothing
+
+The docs give an ingress-nginx query for request counts, and it can match no series. Its label names depend on how Prometheus scrapes ingress-nginx. kube-prometheus's ServiceMonitor adds its own `namespace` and `service` labels, so ingress-nginx's become `exported_namespace` and `exported_service`, and on a scrape that doesn't add them the query matches nothing. It needs ingress-nginx's metrics turned on. And after ingress-nginx's pod is replaced, a Service's request series doesn't exist until its first request. That last one happened on my cluster on 9 November, and Napwake warned `PrometheusQueryEmpty` on the frontend for 13 minutes, until the first request cleared it.
+
+0.2.1's docs say to turn the metrics on, and a docs change for the next release says where the label names come from ([#166](https://github.com/napwake/napwake/pull/166)).
+
+## Waking ahead needs a week first
+
+I turned on `autoResume` for the shop on 27 October, and it still woke cold on its first request each morning until 2 November. Without history, the forecast acts only after about a week of hours, and on 28 October it had seen 87 of 168. Until then the first requests waited for new nodes, 64 to 128 seconds, and one POST to the cart 141. Once the forecast acted, the shop was running 12 minutes before the load, and the first POST took 1 to 2 seconds.
+
+`status` shows the day a forecast starts to act. Since 0.2.1, a workload taken on before Napwake had a Prometheus URL learns its history once one is set within a week. My cluster's workloads were older than that.
+
+## Both doormen on one node
+
+Napwake runs two doorman replicas. On kind, both ended up on one node twice. First a zone spread constraint did it on nodes with no zone label, which 0.2.0 fixed. Then a rolling update did it, because the old ReplicaSet's pods count toward the skew, and nothing moves the new ones apart afterwards. If that node goes, every wake on request fails until they're rescheduled. With both deleted, requests failed for 7 seconds. The fix in review for the next release counts only the current revision's pods, with `matchLabelKeys` on `pod-template-hash` ([#165](https://github.com/napwake/napwake/pull/165)).
+
+Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause on your cluster before installing anything, the scan only reads:
+
+<Terminal bar="Install the plugin, then scan" notes={['Install the kubectl plugin with krew', 'Scan your cluster']} command={['kubectl krew install napwake', 'kubectl napwake scan']} label="Install the kubectl plugin with krew, then scan your cluster" />

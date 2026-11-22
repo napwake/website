@@ -27,6 +27,7 @@ const CARDS = {
   blog: { pose: 'duty', title: 'The Napwake blog.', line: 'Release announcements from Napwake, and how it’s built.' },
   // a blog post's own card, named in its front matter (card:)
   'blog-first-request': { pose: 'door', title: 'Scale to zero in Kubernetes without dropping the first request.', line: 'Napwake adds an EndpointSlice that sends traffic to a proxy, which holds each connection until a pod is ready.', size: 64 },
+  'blog-what-breaks': { pose: 'note', title: 'What breaks when you put a staging cluster to sleep.', line: 'What a month of pausing and waking a GKE staging cluster under load turned up, much of it not Napwake’s alone.' },
   'blog-staging-all-night': { pose: 'door', title: 'Staging doesn’t need to run all night.', line: 'Napwake pauses idle workloads in staging, preview and dev clusters, and wakes them when someone uses them.' },
   brand: { pose: 'tip', title: 'The logo and the doorman, and how to use them.', line: 'The logo, the doorman illustrations under CC BY 4.0, and the trademark rules.' },
 };
