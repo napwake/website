@@ -26,7 +26,7 @@ const CARDS = {
   changelog: { pose: 'tip', title: 'What’s new in Napwake.', line: 'Each release in plain words, then every change.' },
   blog: { pose: 'duty', title: 'The Napwake blog.', line: 'Release announcements from Napwake, and how it’s built.' },
   // a blog post's own card, named in its front matter (card:)
-  'blog-first-request': { pose: 'door', title: 'Holding the first request while staging wakes up.', line: 'While a workload is paused, an extra EndpointSlice sends its traffic to a proxy that holds each connection until a pod is ready.' },
+  'blog-first-request': { pose: 'door', title: 'Scale to zero in Kubernetes without dropping the first request.', line: 'Napwake adds an EndpointSlice that sends traffic to a proxy, which holds each connection until a pod is ready.' },
   'blog-staging-all-night': { pose: 'door', title: 'Staging doesn’t need to run all night.', line: 'Napwake pauses idle workloads in staging, preview and dev clusters, and wakes them when someone uses them.' },
   brand: { pose: 'tip', title: 'The logo and the doorman, and how to use them.', line: 'The logo, the doorman illustrations under CC BY 4.0, and the trademark rules.' },
 };

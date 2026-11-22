@@ -1,7 +1,7 @@
 ---
-title: "Holding the first request while staging wakes up"
+title: "Scale to zero in Kubernetes without dropping the first request"
 date: 2026-11-22
-description: "While a workload is paused, an extra EndpointSlice sends its traffic to a proxy that holds each connection until a pod is ready."
+description: "When a Kubernetes workload is scaled to zero, its Service has no endpoints. Napwake adds an EndpointSlice that sends traffic to a proxy, which holds each connection until a pod is ready."
 author: Tobi Okedeji
 card: blog-first-request
 hero:
@@ -17,7 +17,7 @@ hero:
   label: "A corridor of environments. A request has reached api while it was paused. The doorman holds the door of api, which is waking with postgres, its database. dev, pr-41 and demo are asleep, and qa is awake."
 ---
 
-When a Deployment has zero replicas, its Service has no endpoints. A connection to it is refused, or hangs until the client gives up. That's why the usual way to save money on staging, a CronJob that scales things down at night, fails the first person who works late or opens a preview on a Sunday.
+When a Deployment is scaled to zero, its Service has no endpoints. A connection to it is refused, or hangs until the client gives up. That's why the usual way to save money on staging, a CronJob that scales things down at night, fails the first person who works late or opens a preview on a Sunday.
 
 Napwake pauses idle workloads in staging, preview and dev clusters and wakes them when they're used, so it has to answer that first request while nothing is running. This is how it does it.
 
