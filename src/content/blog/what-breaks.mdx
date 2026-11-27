@@ -59,7 +59,7 @@ No request was refused. The frontend's forecast, right 99% of the time, kept wak
 
 On kind, I sent a request every half second to a workload through five pauses. 1 request in 124 was lost, in the second the workload went to zero. It hung until curl's 3-second timeout with no answer, and Napwake didn't count it as turned away.
 
-Two causes fit, and I haven't told them apart yet. While a workload pauses, the doorman sends a connection straight to a Ready pod from its cache of the EndpointSlices, which for a moment can still list pods that are gone, and it waits 5 seconds on each. Or kube-proxy on the caller's node sends it to a pod that's just gone, before the EndpointSlice change reaches it, which can happen with any scale-down. The fix for the doorman's side is in review for the next release ([#167](https://github.com/napwake/napwake/pull/167)). It drops a pod once it leaves the EndpointSlices, and dials pods 250 ms apart, keeping the first to answer. A workload pauses only after a stretch with no traffic, and the window is about a second, so it's rare.
+Two causes fit, and I haven't told them apart yet. While a workload pauses, the doorman sends a connection straight to a Ready pod from its cache of the EndpointSlices, which for a moment can still list pods that are gone, and it waits 5 seconds on each. Or kube-proxy on the caller's node sends it to a pod that's just gone, before the EndpointSlice change reaches it, which can happen with any scale-down. The fix for the doorman's side is in 0.2.2 ([#167](https://github.com/napwake/napwake/pull/167)). It drops a pod once it leaves the EndpointSlices, and dials pods 250 ms apart, keeping the first to answer. A workload pauses only after a stretch with no traffic, and the window is about a second, so it's rare.
 
 ## Prometheus restarting without its data reads as idle
 
@@ -71,7 +71,7 @@ Since 0.2.0, a query that had series and answers with none starts a 5-minute gra
 
 The docs give an ingress-nginx query for request counts, and it can match no series. Its label names depend on how Prometheus scrapes ingress-nginx. kube-prometheus's ServiceMonitor adds its own `namespace` and `service` labels, so ingress-nginx's become `exported_namespace` and `exported_service`, and on a scrape that doesn't add them the query matches nothing. It needs ingress-nginx's metrics turned on. And after ingress-nginx's pod is replaced, a Service's request series doesn't exist until its first request. That last one happened on my cluster on 9 November, and Napwake warned `PrometheusQueryEmpty` on the frontend for 13 minutes, until the first request cleared it.
 
-0.2.1's docs say to turn the metrics on, and a docs change for the next release says where the label names come from ([#166](https://github.com/napwake/napwake/pull/166)).
+0.2.1's docs say to turn the metrics on, and 0.2.2's say where the label names come from ([#166](https://github.com/napwake/napwake/pull/166)).
 
 ## Waking ahead needs a week first
 
@@ -81,7 +81,7 @@ I turned on `autoResume` for the shop on 27 October, and it still woke cold on i
 
 ## Both doormen on one node
 
-Napwake runs two doorman replicas. On kind, both ended up on one node twice. First a zone spread constraint did it on nodes with no zone label, which 0.2.0 fixed. Then a rolling update did it, because the old ReplicaSet's pods count toward the skew, and nothing moves the new ones apart afterwards. If that node goes, every wake on request fails until they're rescheduled. With both deleted, requests failed for 7 seconds. The fix in review for the next release counts only the current revision's pods, with `matchLabelKeys` on `pod-template-hash` ([#165](https://github.com/napwake/napwake/pull/165)).
+Napwake runs two doorman replicas. On kind, both ended up on one node twice. First a zone spread constraint did it on nodes with no zone label, which 0.2.0 fixed. Then a rolling update did it, because the old ReplicaSet's pods count toward the skew, and nothing moves the new ones apart afterwards. If that node goes, every wake on request fails until they're rescheduled. With both deleted, requests failed for 7 seconds. The fix, in 0.2.2, counts only the current revision's pods, with `matchLabelKeys` on `pod-template-hash` ([#165](https://github.com/napwake/napwake/pull/165)).
 
 Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause before installing it on your cluster, the scan only reads:
 
