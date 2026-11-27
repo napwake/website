@@ -62,7 +62,7 @@ Next steps:
   1. Install Napwake, if the cluster doesn't have it yet.
      Change Europe/London to your users' time zone.
        printf '\ntimezone: Europe/London\n' >> napwake-values.yaml
-       helm install napwake oci://ghcr.io/napwake/charts/napwake --version 0.2.1 --namespace napwake-system --create-namespace -f napwake-values.yaml
+       helm install napwake oci://ghcr.io/napwake/charts/napwake --version 0.2.2 --namespace napwake-system --create-namespace -f napwake-values.yaml
      See https://docs.napwake.dev/getting-started/installation/
   2. Measure a workload first, in dry-run, which pauses nothing:
        kubectl annotate statefulset search -n staging napwake.dev/dry-run=true

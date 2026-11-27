@@ -2,6 +2,18 @@
   "source": "github.com/napwake/napwake",
   "releases": [
     {
+      "tag": "v0.2.2",
+      "date": "2026-11-26",
+      "prerelease": false,
+      "url": "https://github.com/napwake/napwake/releases/tag/v0.2.2"
+    },
+    {
+      "tag": "v0.2.2-rc.1",
+      "date": "2026-11-22",
+      "prerelease": true,
+      "url": "https://github.com/napwake/napwake/releases/tag/v0.2.2-rc.1"
+    },
+    {
       "tag": "v0.2.1",
       "date": "2026-11-16",
       "prerelease": false,
