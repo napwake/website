@@ -91,7 +91,7 @@ It also needs ingress-nginx's metrics turned on. And after ingress-nginx's pod i
 ## Smaller things
 
 - **A database pool was cut 5 minutes after a wake.** Most likely PostgREST connected through the doorman as Postgres woke, and 0.2.0's doorman closed those connections 5 minutes later. Two requests got a 503. Since 0.2.1 the doorman keeps them open.
-- **Woken ahead, the services behind the frontend looked idle.** They saw no traffic of their own, so 9 of the shop's 11 forecasts went back to learning. No request was refused. Since 0.2.1 a dependency learns from its dependents' use, but on 0.2.2 most of them still fall back to learning over each weekend. That's the next fix.
+- **Woken ahead, the services behind the frontend looked idle.** They saw no traffic of their own, so 9 of the shop's 11 forecasts went back to learning. No request was refused. Since 0.2.1 a dependency learns from its dependents' use, but on 0.2.2 most of them still fall back to learning over each weekend. That isn't fixed yet.
 - **Waking ahead needs about a week first.** Until the forecast has seen enough hours, the day's first request still waits for nodes, 64 to 128 seconds here. Once it acted, the shop was up 12 minutes before the load. `status` shows the day it starts.
 - **1 request in 124 was lost in the second of a pause,** on kind. Two causes fit, and the doorman's side is fixed in 0.2.2 ([#167](https://github.com/napwake/napwake/pull/167)).
 - **A Prometheus keeping its data on emptyDir reads as idle after a restart,** for about 20 seconds, on kind. Since 0.2.0, a query that had series and answers with none starts a 5-minute grace.
@@ -119,7 +119,7 @@ Here are the orders API and its database on Saturday 5 December, both paused for
   label="kubectl napwake status for the orders namespace on Saturday 5 December: the API and Postgres both paused, the API's forecast acting and Postgres relearning"
 />
 
-The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` means later that day, from 18:00 UTC, since `status` prints only the date.
+The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` is Napwake's estimate, later that day from 18:00 UTC, since `status` prints only the date.
 
 Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause before installing it on your cluster, the scan only reads:
 
