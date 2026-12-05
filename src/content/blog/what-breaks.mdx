@@ -7,8 +7,6 @@ card: blog-what-breaks
 art: none
 ---
 
-{/* TOBI: the opening, in his words: why he wanted it tested this hard before launch. */}
-
 For a month from late October, Napwake ran a GKE staging cluster that a load generator kept busy in New York working hours. Online Boutique's 11 services, an orders API on PostgREST with its PostgreSQL, a preview site and a reports StatefulSet, all deployed by Argo CD. Everything except the platform sat on a spot pool of 0 to 3 nodes, which emptied every night once everything paused.
 
 About 286,000 requests went through it in six working days. None was refused because of a pause.
@@ -67,8 +65,6 @@ napwake.dev/wake-max-wait: 5m
 
 With those, `autoResume` on and the load generator given 300 seconds, no request was lost at a wake from the next morning. Waking onto new spot nodes took 107 to 122 seconds at the median. Since 0.2.0, Napwake warns with `IngressTimeoutShort` when a wake outlasts an Ingress's timeout.
 
-{/* TOBI: optional, a line in his words here or after the next section: which of these would have hurt most at his day job's scale. */}
-
 ## Most of the errors were spot nodes, not pauses
 
 The ingress logged 1,147 5xx in those six days, which looks bad for a tool whose job is turning things off. Every one came in the minutes around a spot preemption or an autoscaler scale-down, and Napwake made no transition in any of them.
@@ -123,7 +119,7 @@ Here are the orders API and its database on Saturday 5 December, both paused for
   label="kubectl napwake status for the orders namespace on Saturday 5 December: the API and Postgres both paused, the API's forecast acting and Postgres relearning"
 />
 
-The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` meant that evening, since `status` prints only the date.
+The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` means from 18:00 UTC that day, since `status` prints only the date.
 
 Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause before installing it on your cluster, the scan only reads:
 
