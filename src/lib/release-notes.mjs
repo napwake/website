@@ -3,6 +3,19 @@
 // it comes from by the start of its text (`entry`), and links to it on the page. `held` names entries, by
 // the start of their text, that stay off the page while the latest release candidate makes them untrue.
 export const NOTES = {
+  '0.2.2': {
+    summary: [
+      '0.2.2 warns when a workload’s own operator undoes its pauses, and waits longer before each new one. It also fixes what testing 0.2.1 found.',
+      'A request that reaches the doorman in the second a workload pauses is now held and served. After an upgrade, the two doormen no longer end up on the same node.',
+      'To upgrade, see [Upgrading](https://docs.napwake.dev/operations/upgrading/).',
+    ],
+    highlights: [
+      { title: 'Pauses an operator undoes', text: 'Napwake warns, names who set the replicas back, and waits longer before each new pause, up to 24 hours.', entry: 'A workload whose operator sets its replicas, such as mattermost-operator' },
+      { title: 'No request lost mid-pause', text: 'A request in the second a workload pauses is held, and served once it wakes.', entry: 'A request that reached the doorman in the second' },
+      { title: 'Doormen on two nodes', text: 'After an upgrade, the two doormen no longer end up on the same node.', entry: 'After an upgrade, both doormen could run on one node' },
+      { title: 'GKE: a gone doorman skipped fast', text: 'The NEG forwarder tries the next doorman pod after a quarter of a second, not 5 seconds.', entry: 'The GKE NEG forwarder could hold' },
+    ],
+  },
   '0.2.1': {
     summary: [
       '0.2.1 fixes what the test cluster found running 0.2.0, and what an audit of Napwake’s events and caches turned up.',
