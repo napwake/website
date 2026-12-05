@@ -1,0 +1,35 @@
+---
+// What happened to one held request, second by second, from a post's own logs: a track from 0 to `end` seconds
+// with a numbered pin at each moment, and the moments in words under it. steps: [{ at: 60, text: '...' }].
+const { steps = [], end, label } = Astro.props;
+const last = end || Math.max(...steps.map((s) => s.at));
+const pct = (s) => `${(s / last) * 100}%`;
+const ticks = [0, 30, 60, 90, 120].filter((t) => t <= last);
+---
+<figure class="wait">
+  <div class="wait__plot" role="img" aria-label={label}>
+    <div class="wait__track">
+      <span class="wait__held" style={`width:${pct(Math.min(...steps.filter((s) => s.giveUp).map((s) => s.at), last))}`}>held</span>
+      {steps.map((s, i) => <span class="wait__pin" style={`left:${pct(s.at)}`}>{i + 1}</span>)}
+    </div>
+    <div class="wait__axis" aria-hidden="true">{ticks.map((t) => <span style={`left:${pct(t)}`}>{t} s</span>)}</div>
+  </div>
+  <ol class="wait__notes">
+    {steps.map((s, i) => <li><span class="wait__pin wait__pin--inline" aria-hidden="true">{i + 1}</span><span><b class="mono">{s.at} s</b> {s.text}</span></li>)}
+  </ol>
+</figure>
+<style>
+  .wait { margin: var(--space-8) 0; padding: var(--space-6) var(--space-6) var(--space-5, 20px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .wait__plot { padding: 0 10px; }
+  .wait__track { position: relative; height: 34px; background: var(--glyph-slate); border-radius: var(--radius-sm); }
+  .wait__held { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 22px; background: var(--glyph-amber); border-radius: var(--radius-sm) 0 0 var(--radius-sm); font: 700 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+  .wait__pin { position: absolute; top: 7px; transform: translateX(-50%); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: var(--bg); font: 700 11px/1 var(--font-mono); }
+  .wait__pin--inline { position: static; transform: none; flex: none; margin-top: 2px; }
+  .wait__axis { position: relative; height: 24px; border-top: 0; }
+  .wait__axis span { position: absolute; top: 6px; transform: translateX(-50%); font: 400 12px/1 var(--font-mono); color: var(--muted); white-space: nowrap; }
+  .wait__axis span:first-child { transform: none; }
+  .wait__notes { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+  .wait__notes li { display: flex; gap: var(--space-3); font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .wait__notes .mono { font-family: var(--font-mono); color: var(--text); font-weight: 700; }
+  @media (max-width: 760px) { .wait { padding: var(--space-4) var(--space-3); } }
+</style>

@@ -24,7 +24,7 @@ export const POSTS = Object.entries(files)
     return {
       slug: path.split('/').pop().replace(/\.mdx?$/, ''),
       title: fm.title, description: fm.description, date: isoDay(fm.date), author: fm.author || 'Tobi Okedeji',
-      hero: fm.hero || null, card: fm.card || 'blog', draft: !!fm.draft, words, minutes: Math.max(1, Math.round(words / 230)),
+      hero: fm.hero || null, art: fm.art || null, card: fm.card || 'blog', draft: !!fm.draft, words, minutes: Math.max(1, Math.round(words / 230)),
       mdx, Content: m.Content, html: mdx ? null : m.compiledContent?.() ?? '',
     };
   })

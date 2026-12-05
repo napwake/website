@@ -1,0 +1,43 @@
+---
+// A count a day as horizontal bars, from a post's own measured numbers, never an illustration.
+// rows: [{ label: 'Wed 28 Oct', value: 10, part?: 4 }]. part, if given, is drawn darker at the bar's start, and
+// partName and restName say what the two parts are. label: the whole chart in words, for screen readers.
+const { rows = [], label, title, partName, restName } = Astro.props;
+const top = Math.max(...rows.map((r) => r.value));
+const split = rows.some((r) => typeof r.part === 'number');
+---
+<figure class="bars">
+  {title && <figcaption class="bars__title">{title}</figcaption>}
+  <div class="bars__plot" role="img" aria-label={label}>
+    {rows.map((r) => (
+      <div class="bars__row">
+        <span class="bars__lab">{r.label}</span>
+        <span class="bars__track">
+          <span class="bars__bar" style={`width:${(r.value / top) * 100}%`}>
+            {split && <span class="bars__part" style={`width:${(r.part / r.value) * 100}%`}></span>}
+          </span>
+        </span>
+        <span class="bars__val">{r.value}</span>
+      </div>
+    ))}
+  </div>
+  {split && (
+    <p class="bars__key" aria-hidden="true"><span><i class="bars__sw bars__sw--part"></i>{partName}</span><span><i class="bars__sw"></i>{restName}</span></p>
+  )}
+</figure>
+<style>
+  .bars { margin: var(--space-8) 0; padding: var(--space-5, 20px) var(--space-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .bars__title { margin: 0 0 var(--space-4); font: 700 12px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .bars__plot { display: grid; gap: var(--space-3); }
+  .bars__row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 2.5ch; align-items: center; gap: var(--space-3); }
+  .bars__lab { font: 400 13px/1.3 var(--font-mono); color: var(--muted); white-space: nowrap; }
+  .bars__track { height: 22px; }
+  .bars__bar { display: block; height: 100%; background: var(--glyph-amber); border-radius: var(--radius-sm); overflow: hidden; }
+  .bars__part { display: block; height: 100%; background: var(--brand); }
+  .bars__val { font: 700 14px/1 var(--font-mono); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  .bars__key { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-4) 0 0; font: 400 13px/1.4 var(--font-mono); color: var(--muted); }
+  .bars__key span { display: inline-flex; align-items: center; gap: 6px; }
+  .bars__sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--glyph-amber); }
+  .bars__sw--part { background: var(--brand); }
+  @media (max-width: 760px) { .bars { padding: var(--space-4) var(--space-3); } .bars__row { grid-template-columns: 84px minmax(0, 1fr) 2.5ch; gap: var(--space-2, 8px); } }
+</style>

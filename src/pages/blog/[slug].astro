@@ -4,7 +4,8 @@
 //
 // The post reads in one centred column, as the docs do, with its figures between the paragraphs: a wide one
 // breaks out to the page, framed on the scene wall as on How it works. A post with a hero (its front matter)
-// opens on a corridor across the page; one without, on the doorman tipping his hat beside the title.
+// opens on a corridor across the page; one without, on the doorman tipping his hat beside the title, unless its
+// front matter says `art: none`, for a post that opens on its own figures.
 import Base from '../../layouts/Base.astro';
 import Pose from '../../components/Pose.astro';
 import Scene from '../../components/Scene.astro';
@@ -15,6 +16,8 @@ import WakingMock from '../../components/WakingMock.astro';
 import AsleepMock from '../../components/AsleepMock.astro';
 import ScanResult from '../../components/ScanResult.astro';
 import SliceRoute from '../../components/SliceRoute.astro';
+import DailyBars from '../../components/DailyBars.astro';
+import WaitLine from '../../components/WaitLine.astro';
 import { POSTS, fmtDate } from '../../lib/blog.mjs';
 import { corridorWidth } from '../../lib/art.mjs';
 import { links } from '../../lib/links.mjs';
@@ -26,7 +29,7 @@ const { post } = Astro.props;
 const { Content } = post;
 
 // What an .mdx post may draw with, by name. The feed hands in plain stand-ins for the same names.
-const FIGURES = { Figure, Scene, Terminal, WeekGrid, WakingMock, AsleepMock, ScanResult, SliceRoute };
+const FIGURES = { Figure, Scene, Terminal, WeekGrid, WakingMock, AsleepMock, ScanResult, SliceRoute, DailyBars, WaitLine };
 
 // The hero: the corridor centred in a strip as wide as the page.
 const HW = 1200, HH = 300;
@@ -49,7 +52,7 @@ const heroX0 = hero ? Math.round((HW - corridorWidth(hero.rooms.length, { doorma
             <Scene w={HW} h={HH} x0={heroX0} rooms={hero.rooms} doormanAt={hero.doormanAt ?? -1} pose={hero.pose || 'door'} label={hero.label} />
           </div>
         </div>
-      ) : (
+      ) : post.art === 'none' ? null : (
         <div class="post__art"><Pose name="tip" alt="The doorman tips his hat." width={150} /></div>
       )}
     </header>
