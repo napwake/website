@@ -7,7 +7,7 @@ card: blog-what-breaks
 art: none
 ---
 
-For a month from late October, Napwake ran a GKE staging cluster that a load generator kept busy in New York working hours. Online Boutique's 11 services, an orders API on PostgREST with its PostgreSQL, a preview site and a reports StatefulSet, all deployed by Argo CD. Everything except the platform sat on a spot pool of 0 to 3 nodes, which emptied every night once everything paused.
+For a month from late October, Napwake ran a GKE staging cluster that a load generator kept busy in New York working hours. Online Boutique's 11 services, an orders API on PostgREST with its PostgreSQL, a preview site and a reports StatefulSet, all deployed by Argo CD. Everything except the platform and the reports StatefulSet sat on a spot pool of 0 to 3 nodes, which emptied every night once everything paused.
 
 About 286,000 requests went through it in six working days. None was refused because of a pause.
 
@@ -34,20 +34,20 @@ That's 47 wrong pauses in six days, all on one workload. The orders API had one 
 
 A user would have seen little. 41 of the 47 were turned back by the next request within 11 seconds, before the pods went. The other 6 reached zero, and the next request woke it, was held through the cold start and was served.
 
-The frontend never had this problem, because its signal was a Prometheus query of its requests. CPU can't see requests. For a light service, give it a request signal, or set the CPU threshold below what it really uses. Napwake keeps the cost down: each wrong pause in a row doubles the idle wait, and a request that turns a pause back teaches the forecast that the hour is busy. But a night's pause that holds ends the back-off, so the wrong pauses come back every working day until the signal is fixed.
+The frontend never had this problem, because besides its CPU, it had a Prometheus query of its requests. CPU can't see requests. For a light service, give it a request signal, or set the CPU threshold below what it really uses. Napwake keeps the cost down: each wrong pause in a row doubles the idle wait, and a request that turns a pause back teaches the forecast that the hour is busy. But a night's pause that holds ends the back-off, so the wrong pauses come back every working day until the signal is fixed.
 
 ## The first page load of the day waited two minutes for nothing
 
 On 27 October the spot pool started the day empty. Three shoppers opened the shop, and waking it needed 2 new nodes.
 
 <WaitLine
-  end={131}
-  label="One page load on 27 October. The doorman held it from 0 seconds. ingress-nginx cut it at 60 seconds, the load generator gave up at 120, and the frontend was running at 131."
+  end={130}
+  label="One page load on 27 October. The doorman held it from 0 seconds. ingress-nginx cut it at 60 seconds, the load generator gave up at 120, and the frontend was running at 130."
   steps={[
     { at: 0, text: 'The page load reaches the doorman, which holds it while the shop wakes.' },
     { at: 60, text: "ingress-nginx's read timeout cuts it, and most likely tries again." },
     { at: 120, text: 'The load generator gives up.', giveUp: true },
-    { at: 131, text: 'The frontend is running. Nobody is waiting for it.' },
+    { at: 130, text: 'The frontend is running. Nobody is waiting for it.' },
   ]}
 />
 
@@ -59,8 +59,8 @@ This one was on me. Napwake's guide for node pools at zero already said what to 
 # On the Ingress
 nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
 
-# On the workload
-napwake.dev/wake-max-wait: 5m
+# On the workload, an annotation read with the napwake.dev/managed label
+napwake.dev/wake-max-wait: "5m"
 ```
 
 With those, `autoResume` on and the load generator given 300 seconds, no request was lost at a wake from the next morning. Waking onto new spot nodes took 107 to 122 seconds at the median. Since 0.2.0, Napwake warns with `IngressTimeoutShort` when a wake outlasts an Ingress's timeout.
@@ -91,7 +91,7 @@ It also needs ingress-nginx's metrics turned on. And after ingress-nginx's pod i
 ## Smaller things
 
 - **A database pool was cut 5 minutes after a wake.** Most likely PostgREST connected through the doorman as Postgres woke, and 0.2.0's doorman closed those connections 5 minutes later. Two requests got a 503. Since 0.2.1 the doorman keeps them open.
-- **Woken ahead, the services behind the frontend looked idle.** They saw no traffic of their own, so 9 of the shop's 11 forecasts went back to learning. No request was refused. Since 0.2.1 a dependency learns from its dependents' use.
+- **Woken ahead, the services behind the frontend looked idle.** They saw no traffic of their own, so 9 of the shop's 11 forecasts went back to learning. No request was refused. Since 0.2.1 a dependency learns from its dependents' use, but on 0.2.2 most of them still fall back to learning over each weekend. That's the next fix.
 - **Waking ahead needs about a week first.** Until the forecast has seen enough hours, the day's first request still waits for nodes, 64 to 128 seconds here. Once it acted, the shop was up 12 minutes before the load. `status` shows the day it starts.
 - **1 request in 124 was lost in the second of a pause,** on kind. Two causes fit, and the doorman's side is fixed in 0.2.2 ([#167](https://github.com/napwake/napwake/pull/167)).
 - **A Prometheus keeping its data on emptyDir reads as idle after a restart,** for about 20 seconds, on kind. Since 0.2.0, a query that had series and answers with none starts a 5-minute grace.
@@ -119,7 +119,7 @@ Here are the orders API and its database on Saturday 5 December, both paused for
   label="kubectl napwake status for the orders namespace on Saturday 5 December: the API and Postgres both paused, the API's forecast acting and Postgres relearning"
 />
 
-The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` means from 18:00 UTC that day, since `status` prints only the date.
+The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` means later that day, from 18:00 UTC, since `status` prints only the date.
 
 Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause before installing it on your cluster, the scan only reads:
 
