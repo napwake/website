@@ -19,14 +19,16 @@ Plenty still broke. Four of those breaks are worth your time if you run anything
 
 <DailyBars
   title="The orders API, paused while in use"
-  label="Times the orders API was paused while in use, each soak day: 10 on Wed 28 Oct, 9 on Thu 29 Oct, 10 on Fri 30 Oct, 9 on Mon 2 Nov, 3 on Tue 3 Nov, 6 on Wed 4 Nov. 47 in all."
+  partName="reached zero, woken by the next request"
+  restName="turned back before the pods went"
+  label="Times the orders API was paused while in use, each soak day: 10 on Wed 28 Oct, 9 on Thu 29 Oct, 10 on Fri 30 Oct, 9 on Mon 2 Nov, 3 on Tue 3 Nov, 6 on Wed 4 Nov. 47 in all: 41 turned back before the pods went, 6 reached zero and were woken by the next request."
   rows={[
-    { label: 'Wed 28 Oct', value: 10 },
-    { label: 'Thu 29 Oct', value: 9 },
-    { label: 'Fri 30 Oct', value: 10 },
-    { label: 'Mon 2 Nov', value: 9 },
-    { label: 'Tue 3 Nov', value: 3 },
-    { label: 'Wed 4 Nov', value: 6 },
+    { label: 'Wed 28 Oct', value: 10, part: 2 },
+    { label: 'Thu 29 Oct', value: 9, part: 0 },
+    { label: 'Fri 30 Oct', value: 10, part: 2 },
+    { label: 'Mon 2 Nov', value: 9, part: 0 },
+    { label: 'Tue 3 Nov', value: 3, part: 1 },
+    { label: 'Wed 4 Nov', value: 6, part: 1 },
   ]}
 />
 
@@ -99,7 +101,29 @@ It also needs ingress-nginx's metrics turned on. And after ingress-nginx's pod i
 - **A Prometheus keeping its data on emptyDir reads as idle after a restart,** for about 20 seconds, on kind. Since 0.2.0, a query that had series and answers with none starts a 5-minute grace.
 - **Both doormen ended up on one node** after a rolling update. Fixed in 0.2.2 ([#165](https://github.com/napwake/napwake/pull/165)).
 
-{/* ARA: the shop's real `kubectl napwake status` output, dated, unedited (cmo-104), as a Terminal block with output. */}
+Here are the orders API and its database on Saturday 5 December, both paused for the weekend, from `status` on 0.2.2:
+
+<Terminal
+  bar="kubectl napwake status"
+  command="kubectl napwake status -n orders"
+  output={[
+    "napwake (GKE europe-west1-b): Napwake manages 2 workloads.",
+    "  2 paused",
+    "  Your bill: drops only as Cluster Autoscaler on GKE removes nodes",
+    "  Forecast time zone: America/New_York",
+    "  2 workloads run on spot nodes, priced at spot.",
+    "  Freed <$1 this month, and saved <$1 of it.",
+    "",
+    "  NAMESPACE   WORKLOAD               STATE    FOR   LAST ACTIVITY                NEXT                             FORECAST                      FREED THIS MONTH   SAVED",
+    "  orders      deployment/api         paused   16h   none since it woke 25h ago   wakes on a request or activity   acting                        <$1                <$1",
+    "  orders      statefulset/postgres   paused   16h   cpu, 22h ago                 wakes on a request or activity   relearning, acts from Dec 5   <$1                <$1",
+    "",
+    "No pauses or wakes in this period."
+  ]}
+  label="kubectl napwake status for the orders namespace on Saturday 5 December: the API and Postgres both paused, the API's forecast acting and Postgres relearning"
+/>
+
+The API's forecast acts. Postgres is relearning, because the autoscaler moved it in the middle of the load on 26 November and its CPU after the restart no longer matched what it had learned. `acts from Dec 5` meant that evening, since `status` prints only the date.
 
 Napwake is open source under Apache 2.0, and it's for non-production clusters only. The [changelog](/changelog/) has each fix that shipped. To see what it would pause before installing it on your cluster, the scan only reads:
 
