@@ -35,7 +35,7 @@ export const WONT = [
   'Replace your autoscaler. While a workload runs, its HPA or KEDA decides how many replicas it needs. Napwake only decides whether it should run at all.',
   'Guess who’s a person. Napwake can’t tell. On an environment anyone can reach, set it to ask. Then requests wake nothing, and a browser gets a Wake it button.',
 ];
-export const STATUS = 'Version 0.2.1, released on 16 November 2026.';
+export const STATUS = 'Version 0.2.2, released on 26 November 2026.';
 
 // the website's pages: title, description (also each page's meta description), and its social card
 export const PAGES = [

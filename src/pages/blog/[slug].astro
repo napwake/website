@@ -21,6 +21,7 @@ import WaitLine from '../../components/WaitLine.astro';
 import { POSTS, fmtDate } from '../../lib/blog.mjs';
 import { corridorWidth } from '../../lib/art.mjs';
 import { links } from '../../lib/links.mjs';
+import { blogPosting } from '../../lib/jsonld.mjs';
 
 export function getStaticPaths() {
   return POSTS.map((post) => ({ params: { slug: post.slug }, props: { post } }));
@@ -36,7 +37,7 @@ const HW = 1200, HH = 300;
 const hero = post.hero && post.hero.rooms?.length ? post.hero : null;
 const heroX0 = hero ? Math.round((HW - corridorWidth(hero.rooms.length, { doormanAt: hero.doormanAt ?? -1 })) / 2) : 0;
 ---
-<Base title={post.title} description={post.description} card={post.card} noindex={post.draft} type="article">
+<Base title={post.title} description={post.description} card={post.card} noindex={post.draft} type="article" jsonld={post.draft ? [] : [blogPosting(post)]}>
   <article class="post">
     <header class:list={['post__head', { 'post__head--hero': hero }]}>
       <div class="post__col post__intro">

@@ -3,7 +3,7 @@
 import { NAME, HEADLINE, NEVER, WHAT, FOR, REACH, WONT, STATUS, PAGES, DOC_PAGES, abs } from '../lib/site.mjs';
 import { FAQ } from '../lib/faq.mjs';
 import { REPO, links } from '../lib/links.mjs';
-import { BLOG } from '../lib/blog.mjs';
+import { BLOG, PUBLISHED } from '../lib/blog.mjs';
 
 const straight = (s) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 
@@ -27,6 +27,7 @@ export function GET() {
     '',
     ...PAGES.filter((p) => BLOG || p.path !== '/blog/').map((p) => `- [${p.title}](${abs(p.path)}): ${p.line}`),
     '',
+    ...(PUBLISHED.length ? ['## Blog posts', '', ...[...PUBLISHED].sort((a, b) => (a.date < b.date ? 1 : -1)).map((p) => `- [${p.title}](${abs(`/blog/${p.slug}/`)}): ${p.description}`), ''] : []),
     '## Docs',
     '',
     `- [The docs' llms.txt](${links.llmsIndex.real}): their own index for assistants, with the key pages as Markdown.`,
