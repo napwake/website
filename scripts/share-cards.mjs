@@ -176,8 +176,9 @@ export async function drawShareCards(out, { only = [], log = console.log } = {})
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     let version;
-    for (let i = 0; i < 75 && !version; i++) { try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch { await sleep(200); } }
-    if (!version) throw new Error('share cards: Chrome did not start');
+    // Up to 60 seconds: a cold Chrome on a GitHub runner has taken over 15 now and then (16 Nov, 5 Dec twice).
+    for (let i = 0; i < 300 && !version; i++) { try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); } catch { await sleep(200); } }
+    if (!version) throw new Error('share cards: Chrome did not start within 60 seconds');
     const ws = new WebSocket(version.webSocketDebuggerUrl);
     let id = 0; const wait = new Map(); const events = [];
     ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { const w = wait.get(d.id); wait.delete(d.id); d.error ? w.no(new Error(d.error.message)) : w.ok(d.result); } else events.forEach((f) => f(d)); };
